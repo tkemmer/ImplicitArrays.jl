@@ -3,8 +3,9 @@ using Documenter, DocumenterCodeBlocks
 
 const pages = [
     "Home" => "index.md",
-    "Interaction matrices" => "interaction.md",
-    "Historic types" => "historic.md"
+    "Interaction arrays" => "interaction.md",
+    "Historic types" => "historic.md",
+    "API reference" => "api.md"
 ]
 
 makedocs(
