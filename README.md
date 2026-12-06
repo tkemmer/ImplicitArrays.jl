@@ -85,6 +85,6 @@ pkg> test ImplicitArrays
 If you use `ImplicitArrays.jl` in your research, please cite the following publication:
 > Kemmer, T (2021). Space-efficient and exact system representations for the nonlocal protein
 > electrostatics problem. PhD thesis, Johannes Gutenberg University Mainz. Mainz, Germany.
-> <http://doi.org/10.25358/openscience-5689>
+> <https://doi.org/10.25358/openscience-5689>
 
 Citation items for BibTeX can be found in [CITATION.bib](https://github.com/tkemmer/ImplicitArrays.jl/blob/master/CITATION.bib).
