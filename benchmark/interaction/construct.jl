@@ -17,7 +17,7 @@ let
         fun  = ScaleFun(one(T))
 
         construct_suite["constant ($T, $n)"] = @benchmarkable InteractionMatrix($rows, $cols, $val)
-        construct_suite["generic ($T, $n)"]  = @benchmarkable InteractionMatrix{$T}($rows, $cols, +)
+        construct_suite["generic ($T, $n)"]  = @benchmarkable InteractionMatrix{eltype($rows)}($rows, $cols, +)
         construct_suite["custom ($T, $n)"]   = @benchmarkable InteractionMatrix($rows, $cols, $dist)
         construct_suite["stateful ($T, $n)"] = @benchmarkable InteractionMatrix($rows, $cols, $fun)
     end
