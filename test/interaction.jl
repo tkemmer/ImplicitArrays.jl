@@ -1074,6 +1074,31 @@ end
     @test H[2, 2] == 22
 end
 
+struct RealDistFun <: InteractionFunction{Float64, Tuple{Real, Real}} end
+(::RealDistFun)(x::Real, y::Real) = float(abs(x - y))
+
+@testset "InteractionMatrix alias with covariant axis element types" begin
+    A = InteractionMatrix([1, 2], [0.5, 4.0], RealDistFun())
+    @test A isa InteractionMatrix
+    @test A isa InteractionMatrix{Float64, Real, Real}
+    @test A[2, 1] == 1.5
+
+    B = InteractionMatrix{Float64}([1, 2], [0.5, 4.0], RealDistFun())
+    @test B isa InteractionMatrix{Float64, Real, Real}
+    @test B == A
+
+    F = RealDistFun
+    C = InteractionMatrix{Float64, Real, Real, F, Vector{Int}, Vector{Float64}}(
+        [1, 2],
+        [0.5, 4.0],
+        F()
+    )
+    @test C isa InteractionMatrix
+    @test C == A
+
+    @test_throws ArgumentError InteractionMatrix(["a"], [1.0], RealDistFun())
+end
+
 @testset "InteractionFunction type parameter order" begin
     @test SimpleFun() isa InteractionFunction{Float64, Tuple{Int, Float64}}
     @test GenericFun{Float64}() isa InteractionFunction{Float64, Tuple{Int, Float64}}

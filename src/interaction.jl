@@ -313,8 +313,8 @@ const InteractionMatrix{
     R,
     C,
     F <: InteractionFunction{T, Tuple{R, C}},
-    RE <: AbstractVector{R},
-    CE <: AbstractVector{C}
+    RE <: AbstractVector{<:R},
+    CE <: AbstractVector{<:C}
 } = InteractionArray{T, 2, Tuple{R, C}, F, Tuple{RE, CE}}
 
 @inline InteractionMatrix(
@@ -324,11 +324,10 @@ const InteractionMatrix{
 ) = InteractionArray((rowelems, colelems), interact)
 
 @inline InteractionMatrix{T}(
-    rowelems::AbstractVector{R},
-    colelems::AbstractVector{C},
-    interact::F
-) where {T, R, C, F <: InteractionFunction{T, Tuple{R, C}}} =
-    InteractionArray((rowelems, colelems), interact)
+    rowelems::AbstractVector,
+    colelems::AbstractVector,
+    interact::InteractionFunction{T}
+) where {T} = InteractionArray((rowelems, colelems), interact)
 
 @inline InteractionMatrix{T, R, C, F, RE, CE}(
     rowelems::RE,
@@ -339,8 +338,8 @@ const InteractionMatrix{
     R,
     C,
     F <: InteractionFunction{T, Tuple{R, C}},
-    RE <: AbstractVector{R},
-    CE <: AbstractVector{C}
+    RE <: AbstractVector{<:R},
+    CE <: AbstractVector{<:C}
 } = InteractionArray{T, 2, Tuple{R, C}, F, Tuple{RE, CE}}(
     (rowelems, colelems),
     interact
