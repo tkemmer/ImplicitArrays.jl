@@ -49,8 +49,7 @@ true
 
 !!! note
     When passing a plain function such as `+`, specify the element type explicitly:
-    `InteractionMatrix{Int}(rows, cols, +)`. Without `{Int}`, the function is treated as a
-    constant value that fills the whole matrix.
+    `InteractionMatrix{Int}(rows, cols, +)`. Without `{Int}`, an `ArgumentError` is thrown.
 
 ### Constant interaction arrays
 

@@ -93,7 +93,8 @@ The type parameters are:
 
 Create an interaction array from a tuple `axiselems` of axis element arrays and an interaction
 function `interact`. The interaction function can be an `InteractionFunction` object, a plain
-function (with explicit element type `T`), or a constant value `val`.
+function (with explicit element type `T`), or a constant value `val`. Passing a plain function
+without an explicit element type throws an `ArgumentError`.
 
     InteractionArray(A::InteractionArray, I...)
 
@@ -179,6 +180,16 @@ end
     axiselems,
     ConstInteractionFunction{T, _axis_types(axiselems)}(val)
 )
+
+# A plain function without an explicit element type would otherwise be captured as a
+# constant value by the method above, silently yielding an array of functions.
+_throw_missing_eltype(name) = throw(ArgumentError(
+    "cannot infer the element type of the interaction function; " *
+    "use $name{T}(...) to specify it explicitly"
+))
+
+InteractionArray(::NTuple{N, AbstractVector}, ::Function) where {N} =
+    _throw_missing_eltype("InteractionArray")
 
 @inline InteractionArray(
     A::InteractionArray{T, N},
@@ -268,7 +279,8 @@ column elements of type `C`, and an interaction function `F: R × C → T`.
     InteractionMatrix{T}(rowelems, colelems, interact)
 
 Create an interaction matrix for the given row and column element arrays as well as an
-interaction function.
+interaction function. A plain function `interact` requires an explicit element type `T`;
+otherwise, an `ArgumentError` is thrown.
 
     InteractionMatrix(rowelems, colelems, val)
 
@@ -362,6 +374,9 @@ const InteractionMatrix{
     (rowelems, colelems),
     ConstInteractionFunction{T, Tuple{R, C}}(val)
 )
+
+InteractionMatrix(::AbstractVector, ::AbstractVector, ::Function) =
+    _throw_missing_eltype("InteractionMatrix")
 
 @inline InteractionMatrix(
     A::InteractionArray{T, 2},

@@ -1107,3 +1107,17 @@ end
     @test GenericInteractionFunction{Int, Tuple{Int, Int}}(+) isa
         InteractionFunction{Int, Tuple{Int, Int}}
 end
+
+@testset "plain function without element type" begin
+    @test_throws ArgumentError InteractionMatrix([1, 2], [3, 4], +)
+    @test_throws ArgumentError InteractionMatrix([1, 2], [3, 4], x -> x)
+    @test_throws ArgumentError InteractionArray(([1, 2], [3, 4], [5, 6]), +)
+    @test_throws ArgumentError InteractionArray(([1, 2],), identity)
+    @test_throws "InteractionMatrix{T}" InteractionMatrix([1, 2], [3, 4], +)
+    @test_throws "InteractionArray{T}" InteractionArray(([1, 2],), identity)
+
+    # Explicit element types and non-function constants are unaffected.
+    @test InteractionMatrix{Int}([1, 2], [3, 4], +)[2, 2] == 6
+    @test InteractionArray{Int}(([1, 2],), identity)[2] == 2
+    @test InteractionMatrix([1, 2], [3, 4], 42)[1, 1] == 42
+end
