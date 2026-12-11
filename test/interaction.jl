@@ -1163,3 +1163,24 @@ end
     sum_allocs(A)
     @test sum_allocs(A) == 0
 end
+
+# Minimal vector type with indices starting at 0, standing in for an `OffsetVector`.
+struct ZeroBasedVector{T} <: AbstractVector{T}
+    data::Vector{T}
+end
+Base.size(v::ZeroBasedVector) = size(v.data)
+Base.axes(v::ZeroBasedVector) = (Base.IdentityUnitRange(0:length(v.data) - 1),)
+Base.getindex(v::ZeroBasedVector, i::Int) = v.data[i + 1]
+
+@testset "axis element arrays with offset indices" begin
+    zv = ZeroBasedVector([1, 2, 3])
+    @test Base.has_offset_axes(zv)
+
+    @test_throws ArgumentError InteractionMatrix(zv, [10, 20], 42)
+    @test_throws ArgumentError InteractionMatrix([10, 20], zv, 42)
+    @test_throws ArgumentError InteractionMatrix{Int}(zv, [10, 20], +)
+    @test_throws ArgumentError InteractionArray(([1, 2], [3, 4], zv), Sum3())
+
+    # One-based wrappers of the same data are fine.
+    @test InteractionMatrix{Int}(zv.data, [10, 20], +)[3, 2] == 23
+end

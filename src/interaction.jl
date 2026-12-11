@@ -96,7 +96,8 @@ The type parameters are:
 Create an interaction array from a tuple `axiselems` of axis element arrays and an interaction
 function `interact`. The interaction function can be an `InteractionFunction` object, a plain
 function (with explicit element type `T`), or a constant value `val`. Passing a plain function
-without an explicit element type throws an `ArgumentError`.
+without an explicit element type throws an `ArgumentError`. The axis element arrays must use
+one-based indexing; arrays with offset axes are rejected with an `ArgumentError`.
 
     InteractionArray(A::InteractionArray, I...)
 
@@ -153,6 +154,9 @@ struct InteractionArray{
                 ))
             end
         end
+        # Indices of the interaction array are mapped 1:1 onto the axis element arrays.
+        # This check also folds to a constant for arrays with one-based axes.
+        Base.require_one_based_indexing(axiselems...)
         new{T, N, R, F, AE}(axiselems, interact)
     end
 end
