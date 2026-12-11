@@ -40,14 +40,15 @@ end
 @inline (f::ConstInteractionFunction)(args...) = f.val
 
 """
-    GenericInteractionFunction{T, R <: Tuple} <: InteractionFunction{T, R}
+    GenericInteractionFunction{T, R <: Tuple, F} <: InteractionFunction{T, R}
 
-Interaction function `R₁ × ... × Rₙ → T` acting as a type-safe wrapper for a given function.
+Interaction function `R₁ × ... × Rₙ → T` acting as a type-safe wrapper for a given function
+(or other callable object) of type `F`.
 
 # Constructor
     GenericInteractionFunction{T, R}(fun)
 
-Create an interaction function from the given function `fun`.
+Create an interaction function from the given function or callable object `fun`.
 
 # Examples
 ```jldoctest; setup = :(using ImplicitArrays)
@@ -65,9 +66,11 @@ julia> h = GenericInteractionFunction{String, Tuple{String, Int}}(repeat); h("ab
     The interaction function can only be evaluated if there is a method `fun(::R₁, ..., ::Rₙ)`
     that returns a value of type `T`. Otherwise, a `MethodError` or `TypeError` is thrown.
 """
-struct GenericInteractionFunction{T, R <: Tuple} <: InteractionFunction{T, R}
-    f::Function
+struct GenericInteractionFunction{T, R <: Tuple, F} <: InteractionFunction{T, R}
+    f::F
 end
+@inline GenericInteractionFunction{T, R}(f::F) where {T, R <: Tuple, F} =
+    GenericInteractionFunction{T, R, F}(f)
 @inline (f::GenericInteractionFunction{T})(args...) where T = f.f(args...)::T
 
 @inline _axis_types(axiselems::Tuple) = Tuple{map(eltype, axiselems)...}

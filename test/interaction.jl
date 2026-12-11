@@ -1060,7 +1060,7 @@ end
     @test size(E) == (2, 2)
     @test E[1, 1] == A[2, 1]
 
-    F = GenericInteractionFunction{Int, Tuple{Int, Int}}
+    F = GenericInteractionFunction{Int, Tuple{Int, Int}, typeof(+)}
     G = InteractionMatrix{Int, Int, Int, F, Vector{Int}, Vector{Int}}(
         [1, 2],
         [10, 20],
@@ -1120,4 +1120,31 @@ end
     @test InteractionMatrix{Int}([1, 2], [3, 4], +)[2, 2] == 6
     @test InteractionArray{Int}(([1, 2],), identity)[2] == 2
     @test InteractionMatrix([1, 2], [3, 4], 42)[1, 1] == 42
+end
+
+struct CallableFun
+    offset::Int
+end
+(f::CallableFun)(x::Int, y::Int) = x + y + f.offset
+
+@testset "GenericInteractionFunction is concretely typed" begin
+    f = GenericInteractionFunction{Int, Tuple{Int, Int}}(+)
+    @test f isa GenericInteractionFunction{Int, Tuple{Int, Int}, typeof(+)}
+    @test isconcretetype(fieldtype(typeof(f), :f))
+    @test f(9, 3) == 12
+
+    # Callable objects that are not `<: Function` are supported as well.
+    g = GenericInteractionFunction{Int, Tuple{Int, Int}}(CallableFun(100))
+    @test g isa GenericInteractionFunction{Int, Tuple{Int, Int}, CallableFun}
+    @test g(9, 3) == 112
+
+    A = InteractionMatrix{Float64}([1, 2], [0.5, 4.0], +)
+    @test isconcretetype(fieldtype(typeof(A.interact), :f))
+    @test @inferred(A[2, 1]) == 2.5
+    scalar_allocs(A, i, j) = @allocated A[i, j]
+    scalar_allocs(A, 2, 1)
+    @test scalar_allocs(A, 2, 1) == 0
+    sum_allocs(A) = @allocated sum(A)
+    sum_allocs(A)
+    @test sum_allocs(A) == 0
 end
