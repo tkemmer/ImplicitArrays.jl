@@ -253,14 +253,22 @@ end
 @inline Base.axes(w::_InteractionArrayIndexer) = axes(w.A)
 @inline Base.IndexStyle(::Type{<:_InteractionArrayIndexer}) = IndexCartesian()
 
+# Only reached through `getindex(::InteractionArray, ...)` below, which checks the bounds.
 @inline Base.getindex(w::_InteractionArrayIndexer{T, N}, I::Vararg{Int, N}) where {T, N} =
     _getindex(w.A, I...; w.kwargs...)
 
-@inline Base.getindex(A::InteractionArray, I...; kwargs...) =
-    getindex(_InteractionArrayIndexer(A, kwargs), I...)
+# Bounds are checked against the interaction array itself, so that a `BoundsError` reports
+# the interaction array and the full index rather than the internal indexer wrapper or one
+# of the axis element arrays.
+Base.@propagate_inbounds function Base.getindex(A::InteractionArray, I...; kwargs...)
+    @boundscheck checkbounds(A, I...)
+    return @inbounds getindex(_InteractionArrayIndexer(A, kwargs), I...)
+end
 
+# Only called with in-bounds indices. Since the axis element arrays are one-based and their
+# lengths define the size of the interaction array, the indices are valid for them as well.
 @inline _getindex(A::InteractionArray{T, N}, I::Vararg{Integer, N}; kwargs...) where {T, N} =
-    A.interact(map((ax, i) -> ax[i], A.axiselems, I)...; kwargs...)::T
+    A.interact(map((ax, i) -> @inbounds(ax[i]), A.axiselems, I)...; kwargs...)::T
 
 # Specialize the common 2-D case to avoid the tuple-`map` closure in the hot indexing path.
 @inline function _getindex(
@@ -269,7 +277,9 @@ end
     kwargs...
 ) where {T}
     axiselems = A.axiselems
-    return A.interact(axiselems[1][I[1]], axiselems[2][I[2]]; kwargs...)::T
+    x = @inbounds axiselems[1][I[1]]
+    y = @inbounds axiselems[2][I[2]]
+    return A.interact(x, y; kwargs...)::T
 end
 
 """

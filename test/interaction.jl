@@ -1184,3 +1184,32 @@ Base.getindex(v::ZeroBasedVector, i::Int) = v.data[i + 1]
     # One-based wrappers of the same data are fine.
     @test InteractionMatrix{Int}(zv.data, [10, 20], +)[3, 2] == 23
 end
+
+@testset "bounds errors refer to the interaction array" begin
+    A = InteractionMatrix{Int}([1, 2, 3], [10, 20], +)
+    for I in ((0, 1), (4, 1), (1, 0), (1, 3))
+        err = try A[I...]; nothing catch e; e end
+        @test err isa BoundsError
+        @test err.a === A
+        @test err.i == I
+    end
+
+    # Linear and non-scalar indices go through Base's generic indexing code.
+    for I in ((7,), (2:4, 1), (:, 1:3), ([1, 0], :), (trues(4, 2),), (1, 1, 2))
+        err = try A[I...]; nothing catch e; e end
+        @test err isa BoundsError
+        @test err.a === A
+    end
+
+    K = InteractionMatrix([1, 2], [1.0, 2.0], KwargsFun(2.0))
+    err = try getindex(K, 3, 1; α = 3.0); nothing catch e; e end
+    @test err isa BoundsError
+    @test err.a === K
+    @test err.i == (3, 1)
+
+    B = InteractionArray(([1, 2], [10, 20], [100, 200]), Sum3())
+    err = try B[1, 3, 1]; nothing catch e; e end
+    @test err isa BoundsError
+    @test err.a === B
+    @test err.i == (1, 3, 1)
+end
