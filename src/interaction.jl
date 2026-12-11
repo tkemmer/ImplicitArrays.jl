@@ -95,12 +95,15 @@ The type parameters are:
     InteractionArray(axiselems, interact)
     InteractionArray{T}(axiselems, interact)
     InteractionArray(axiselems, val)
+    InteractionArray{T}(axiselems, val)
 
 Create an interaction array from a tuple `axiselems` of axis element arrays and an interaction
 function `interact`. The interaction function can be an `InteractionFunction` object, a plain
 function (with explicit element type `T`), or a constant value `val`. Passing a plain function
-without an explicit element type throws an `ArgumentError`. The axis element arrays must use
-one-based indexing; arrays with offset axes are rejected with an `ArgumentError`.
+without an explicit element type throws an `ArgumentError`. If `T` is given, a constant value
+is converted to `T`, and an `InteractionFunction` must have element type `T`. The axis element
+arrays must use one-based indexing; arrays with offset axes are rejected with an
+`ArgumentError`.
 
     InteractionArray(A::InteractionArray, I...)
 
@@ -200,6 +203,30 @@ _throw_missing_eltype(name) = throw(ArgumentError(
 
 InteractionArray(::NTuple{N, AbstractVector}, ::Function) where {N} =
     _throw_missing_eltype("InteractionArray")
+
+@inline InteractionArray{T}(
+    axiselems::NTuple{N, AbstractVector},
+    interact::InteractionFunction{T}
+) where {T, N} = InteractionArray(axiselems, interact)
+
+@inline InteractionArray{T}(
+    axiselems::NTuple{N, AbstractVector},
+    val
+) where {T, N} = InteractionArray(
+    axiselems,
+    ConstInteractionFunction{T, _axis_types(axiselems)}(val)
+)
+
+# Without this method, an interaction function with a different element type would be
+# captured as a constant value by the method above.
+_throw_eltype_mismatch(T, interact) = throw(ArgumentError(
+    "element type $T does not match the element type " *
+    "$(_interaction_eltype(interact)) of the interaction function"
+))
+_interaction_eltype(::InteractionFunction{T}) where {T} = T
+
+InteractionArray{T}(::NTuple{N, AbstractVector}, interact::InteractionFunction) where {T, N} =
+    _throw_eltype_mismatch(T, interact)
 
 @inline InteractionArray(
     A::InteractionArray{T, N},
@@ -303,9 +330,10 @@ interaction function. A plain function `interact` requires an explicit element t
 otherwise, an `ArgumentError` is thrown.
 
     InteractionMatrix(rowelems, colelems, val)
+    InteractionMatrix{T}(rowelems, colelems, val)
 
 Create an interaction matrix for the given (yet unused) row and column element arrays and a
-constant interaction function always returning `val`. In this form, the interaction matrix acts
+constant interaction function always returning `val` (converted to `T`, if given). In this form, the interaction matrix acts
 as a replacement for a two-dimensional fixed-value array such as `FillArrays.Fill` from
 FillArrays.jl.
 
@@ -398,6 +426,18 @@ const InteractionMatrix{
 
 InteractionMatrix(::AbstractVector, ::AbstractVector, ::Function) =
     _throw_missing_eltype("InteractionMatrix")
+
+@inline InteractionMatrix{T}(
+    rowelems::AbstractVector{R},
+    colelems::AbstractVector{C},
+    val
+) where {T, R, C} = InteractionArray(
+    (rowelems, colelems),
+    ConstInteractionFunction{T, Tuple{R, C}}(val)
+)
+
+InteractionMatrix{T}(::AbstractVector, ::AbstractVector, interact::InteractionFunction) where {T} =
+    _throw_eltype_mismatch(T, interact)
 
 @inline InteractionMatrix(
     A::InteractionArray{T, 2},

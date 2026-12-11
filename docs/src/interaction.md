@@ -75,10 +75,22 @@ julia> C[2, 2, 2]
 | Wrap a plain function | `InteractionArray{T}(axiselems, fun)` | `InteractionMatrix{T}(rows, cols, fun)` |
 | Use a custom `InteractionFunction` | `InteractionArray(axiselems, fun)` | `InteractionMatrix(rows, cols, fun)` |
 | Use a constant value | `InteractionArray(axiselems, val)` | `InteractionMatrix(rows, cols, val)` |
+| Use a constant value of type `T` | `InteractionArray{T}(axiselems, val)` | `InteractionMatrix{T}(rows, cols, val)` |
 | Create a view | `InteractionArray(A, inds...)` | `InteractionMatrix(A, rows, cols)` |
 
 The `InteractionMatrix` constructors are convenience wrappers that forward to
 `InteractionArray` with the axis element tuple `(rows, cols)`.
+
+The element type `T` is optional for custom `InteractionFunction` objects. If given, it must
+match the element type of the interaction function. For constant values, `val` is converted
+to `T`:
+
+```jldoctest interaction
+julia> InteractionMatrix{Float64}([1, 2], [10, 20], 0)
+2×2 InteractionMatrix{Float64}:
+ 0.0  0.0
+ 0.0  0.0
+```
 
 ## Custom interaction functions
 

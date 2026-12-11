@@ -1245,3 +1245,35 @@ end
         InteractionArray(([1], ['x']), RealDistFun())
     )
 end
+
+@testset "constructors with explicit element type" begin
+    # Interaction functions
+    A = InteractionArray{Int}(([1, 2], [10, 20], [100, 200]), Sum3())
+    @test A isa InteractionArray{Int, 3}
+    @test A[2, 2, 2] == 222
+    B = InteractionArray{Float64}(([1, 2], [0.5, 4.0]), RealDistFun())
+    @test B isa InteractionMatrix{Float64, Real, Real}
+    @test B[2, 1] == 1.5
+
+    @test_throws ArgumentError InteractionArray{Float64}(([1], [2], [3]), Sum3())
+    @test_throws ArgumentError InteractionArray{Any}(([1], [2], [3]), Sum3())
+    @test_throws ArgumentError InteractionMatrix{Int}([1], [2.0], RealDistFun())
+    @test_throws "element type Float64 does not match the element type $(Int)" InteractionArray{Float64}(([1], [2], [3]), Sum3())
+
+    # Constant values
+    C = InteractionArray{Float64}(([1, 2], [10, 20, 30]), 0)
+    @test C isa InteractionMatrix{Float64, Int, Int}
+    @test C[2, 3] === 0.0
+    D = InteractionMatrix{Float64}([1, 2], [10, 20, 30], 1)
+    @test D isa InteractionMatrix{Float64, Int, Int}
+    @test D[2, 3] === 1.0
+    E = InteractionArray{Union{Int, Missing}}(([1, 2],), missing)
+    @test eltype(E) == Union{Int, Missing}
+    @test E[1] === missing
+    @test_throws InexactError InteractionMatrix{Int}([1], [2], 0.5)
+
+    # Plain functions still create generic interaction functions
+    F = InteractionMatrix{Float64}([1, 2], [10, 20], /)
+    @test F.interact isa GenericInteractionFunction
+    @test F[2, 2] === 0.1
+end
