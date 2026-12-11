@@ -92,7 +92,6 @@ The type parameters are:
     InteractionArray(axiselems, interact)
     InteractionArray{T}(axiselems, interact)
     InteractionArray(axiselems, val)
-    InteractionArray(A::InteractionArray, I...)
 
 Create an interaction array from a tuple `axiselems` of axis element arrays and an interaction
 function `interact`. The interaction function can be an `InteractionFunction` object, a plain
