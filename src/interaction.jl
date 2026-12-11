@@ -300,18 +300,6 @@ end
 @inline _getindex(A::InteractionArray{T, N}, I::Vararg{Integer, N}; kwargs...) where {T, N} =
     A.interact(map((ax, i) -> @inbounds(ax[i]), A.axiselems, I)...; kwargs...)::T
 
-# Specialize the common 2-D case to avoid the tuple-`map` closure in the hot indexing path.
-@inline function _getindex(
-    A::InteractionArray{T, 2},
-    I::Vararg{Integer, 2};
-    kwargs...
-) where {T}
-    axiselems = A.axiselems
-    x = @inbounds axiselems[1][I[1]]
-    y = @inbounds axiselems[2][I[2]]
-    return A.interact(x, y; kwargs...)::T
-end
-
 """
     InteractionMatrix{T, R, C, F, RE, CE}
 
