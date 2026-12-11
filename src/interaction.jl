@@ -151,9 +151,9 @@ struct InteractionArray{
         # detailed per-axis message) when the check fails.
         if !(_axis_types(axiselems) <: R)
             for i in 1:N
-                eltype(axiselems[i]) <: R.parameters[i] || throw(ArgumentError(
+                eltype(axiselems[i]) <: fieldtype(R, i) || throw(ArgumentError(
                     "axis element array $i has element type $(eltype(axiselems[i])), " *
-                    "which is not a subtype of $(R.parameters[i])"
+                    "which is not a subtype of $(fieldtype(R, i))"
                 ))
             end
         end

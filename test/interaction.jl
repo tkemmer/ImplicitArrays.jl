@@ -1234,3 +1234,14 @@ end
     @test getindex(B, :, 1; α = 2.0) == [22.0, 24.0]
     @test @inferred(getindex(B, 2, 1; α = 0.5)) == 6.0
 end
+
+@testset "axis element type mismatch message" begin
+    @test_throws(
+        "axis element array 1 has element type String, which is not a subtype of Real",
+        InteractionMatrix(["a"], [1.0], RealDistFun())
+    )
+    @test_throws(
+        "axis element array 2 has element type Char, which is not a subtype of Real",
+        InteractionArray(([1], ['x']), RealDistFun())
+    )
+end
