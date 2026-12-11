@@ -1213,3 +1213,24 @@ end
     @test err.a === B
     @test err.i == (1, 3, 1)
 end
+
+@testset "keyword arguments for built-in interaction functions" begin
+    f = ConstInteractionFunction{Int, Tuple{Int, Int}}(42)
+    @test f(1, 2) == 42
+    @test f(1, 2; α = 3.0) == 42
+
+    g = GenericInteractionFunction{Float64, Tuple{Int, Int}}((x, y; α = 1.0) -> α * (x + y))
+    @test g(1, 2) == 3.0
+    @test g(1, 2; α = 2.0) == 6.0
+    @test_throws MethodError g(1, 2; β = 2.0)
+
+    A = InteractionMatrix([1, 2], [10, 20], 42)
+    @test getindex(A, 2, 1; α = 3.0) == 42
+    @test getindex(A, 1:2, 2; α = 3.0) == [42, 42]
+
+    B = InteractionMatrix{Float64}([1, 2], [10, 20], (x, y; α = 1.0) -> α * (x + y))
+    @test B[2, 1] == 12.0
+    @test getindex(B, 2, 1; α = 0.5) == 6.0
+    @test getindex(B, :, 1; α = 2.0) == [22.0, 24.0]
+    @test @inferred(getindex(B, 2, 1; α = 0.5)) == 6.0
+end

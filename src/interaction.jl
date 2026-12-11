@@ -19,7 +19,8 @@ abstract type InteractionFunction{T, R <: Tuple} end
 """
     ConstInteractionFunction{T, R <: Tuple} <: InteractionFunction{T, R}
 
-Interaction function `R₁ × ... × Rₙ → T` that ignores its arguments and returns a fixed value.
+Interaction function `R₁ × ... × Rₙ → T` that ignores its arguments (including keyword
+arguments) and returns a fixed value.
 
 # Constructor
     ConstInteractionFunction{T, R}(val)
@@ -37,7 +38,7 @@ julia> f(1.0, 1.5)
 struct ConstInteractionFunction{T, R <: Tuple} <: InteractionFunction{T, R}
     val::T
 end
-@inline (f::ConstInteractionFunction)(args...) = f.val
+@inline (f::ConstInteractionFunction)(args...; kwargs...) = f.val
 
 """
     GenericInteractionFunction{T, R <: Tuple, F} <: InteractionFunction{T, R}
@@ -48,7 +49,8 @@ Interaction function `R₁ × ... × Rₙ → T` acting as a type-safe wrapper f
 # Constructor
     GenericInteractionFunction{T, R}(fun)
 
-Create an interaction function from the given function or callable object `fun`.
+Create an interaction function from the given function or callable object `fun`. Keyword
+arguments are passed on to `fun`.
 
 # Examples
 ```jldoctest; setup = :(using ImplicitArrays)
@@ -71,7 +73,8 @@ struct GenericInteractionFunction{T, R <: Tuple, F} <: InteractionFunction{T, R}
 end
 @inline GenericInteractionFunction{T, R}(f::F) where {T, R <: Tuple, F} =
     GenericInteractionFunction{T, R, F}(f)
-@inline (f::GenericInteractionFunction{T})(args...) where T = f.f(args...)::T
+@inline (f::GenericInteractionFunction{T})(args...; kwargs...) where T =
+    f.f(args...; kwargs...)::T
 
 @inline _axis_types(axiselems::Tuple) = Tuple{map(eltype, axiselems)...}
 

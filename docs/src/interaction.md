@@ -180,6 +180,16 @@ julia> getindex(K, 1, 2; α = 3.0)
 63.0
 ```
 
+Keyword arguments are also forwarded to plain functions, and ignored by constant interaction
+arrays:
+
+```jldoctest interaction
+julia> P = InteractionMatrix{Float64}([1, 2], [10.0, 20.0], (x, y; α = 1) -> α*(x+y));
+
+julia> getindex(P, 1, 2; α = 3)
+63.0
+```
+
 ## Working with interaction arrays
 
 ### Indexing
