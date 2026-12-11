@@ -274,6 +274,18 @@ julia> W == view(A, 2:2, :, [2])
 true
 ```
 
+Also unlike `view`, these constructors never drop dimensions, since the interaction function
+needs one axis element per argument. A scalar index `i` is treated like `i:i`:
+
+```jldoctest interaction
+julia> R = InteractionMatrix(M, 2, :)
+1×3 InteractionMatrix{Int64}:
+ 12  22  32
+
+julia> size(view(M, 2, :))
+(3,)
+```
+
 ### Memory and performance
 
 Since entries are computed on demand, interaction arrays can represent very large arrays

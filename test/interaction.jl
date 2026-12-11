@@ -791,6 +791,21 @@ end
     @test InteractionMatrix(A, :, 1:2) == view(A, :, 1:2)
     @test InteractionMatrix(A, 2:3, :) == view(A, 2:3, :)
     @test InteractionMatrix(A, [2], [2]) == view(A, [2], [2])
+
+    # Scalar indices preserve their dimension, unlike `view`.
+    B = InteractionMatrix(A, 2, :)
+    @test B isa InteractionMatrix{Float64}
+    @test size(B) == (1, 3)
+    @test B == view(A, 2:2, :)
+    @test vec(B) == view(A, 2, :)
+
+    C = InteractionMatrix(A, :, 3)
+    @test size(C) == (3, 1)
+    @test C == view(A, :, 3:3)
+
+    D = InteractionMatrix(A, 1, 2)
+    @test size(D) == (1, 1)
+    @test D[1, 1] == A[1, 2]
 end
 
 @testset "getindex parity" begin

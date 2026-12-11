@@ -103,7 +103,8 @@ without an explicit element type throws an `ArgumentError`.
 
 Create a view on a given interaction array similar to `view(A, I...)`. In contrast to
 `Base.view`, this function returns an interaction array object rather than a wrapper of the
-original array.
+original array. Moreover, it always preserves the number of dimensions: a scalar index `i` is
+treated like `i:i`, i.e., it yields a dimension of length 1 instead of dropping it.
 
 # Examples
 ```jldoctest; setup = :(using ImplicitArrays)
@@ -296,7 +297,8 @@ FillArrays.jl.
 
 Create a view on a given interaction matrix similar to `view(A, rows, cols)`. In contrast to
 `Base.view`, this function returns an interaction matrix object rather than a wrapper of the
-original matrix.
+original matrix. Moreover, it always returns a matrix: a scalar index `i` is treated like
+`i:i`, i.e., it yields a dimension of length 1 instead of dropping it.
 
 # Examples
 ```jldoctest; setup = :(using ImplicitArrays)
