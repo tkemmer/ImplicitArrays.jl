@@ -1029,10 +1029,11 @@ end
     @test A isa InteractionArray{Int, 2}
     @test A isa InteractionArray
     @test typeof(A) <: InteractionArray
-    @test A.rowelems == [1, 2, 3]
-    @test A.colelems == [10, 20, 30]
-    @test A.axiselems == ([1, 2, 3], [10, 20, 30])
-    @test propertynames(A) == (:rowelems, :colelems, :axiselems, :interact)
+    @test (@test_deprecated r"A\.rowelems.*A\.axiselems\[1\]" A.rowelems) == [1, 2, 3]
+    @test (@test_deprecated r"A\.colelems.*A\.axiselems\[2\]" A.colelems) == [10, 20, 30]
+    @test (@test_logs A.axiselems) == ([1, 2, 3], [10, 20, 30])
+    @test (@test_logs A.interact) isa GenericInteractionFunction
+    @test propertynames(A) == (:axiselems, :interact)
 
     B = InteractionMatrix([1, 2, 3], [10, 20, 30], 42)
     @test B isa InteractionMatrix

@@ -202,19 +202,25 @@ function Base.summary(io::IO, A::InteractionArray{T, N}) where {T, N}
     end
 end
 
-# Compatibility accessors for the old 2-D field names.
+# Deprecated accessors for the old 2-D field names. To be removed in a future release.
 @inline function Base.getproperty(A::InteractionArray{T, 2}, s::Symbol) where {T}
     if s === :rowelems
+        Base.depwarn(
+            "`A.rowelems` is deprecated, use `A.axiselems[1]` instead.",
+            :getproperty
+        )
         return getfield(A, :axiselems)[1]
     elseif s === :colelems
+        Base.depwarn(
+            "`A.colelems` is deprecated, use `A.axiselems[2]` instead.",
+            :getproperty
+        )
         return getfield(A, :axiselems)[2]
     else
         return getfield(A, s)
     end
 end
 
-@inline Base.propertynames(A::InteractionArray{T, 2}) where {T} =
-    (:rowelems, :colelems, :axiselems, :interact)
 @inline Base.propertynames(A::InteractionArray) = (:axiselems, :interact)
 
 # Wrapper that delegates non-scalar indexing to Base's generic AbstractArray implementation.
