@@ -40,10 +40,7 @@ struct FixedValueArray{T, N} <: AbstractArray{T, N}
     "Array dimensions"
     dims::NTuple{N, Int}
 
-    function FixedValueArray{T, N}(
-        val,
-        dims::NTuple{N, Int}
-    ) where {T, N}
+    function FixedValueArray{T, N}(val, dims) where {T, N}
         Base.depwarn(
             "`FixedValueArray` is deprecated and will be removed in a future release; " *
             "use `FillArrays.Fill` from FillArrays.jl instead.",
