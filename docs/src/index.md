@@ -60,11 +60,11 @@ julia> A[2, 2, 2]
 See the [Interaction arrays](@ref) page for a detailed guide, more examples, indexing,
 and views.
 
-## Deprecated types
+## Removed types
 
 The legacy `BlockMatrix`, `FixedValueArray`, `RowProjectionVector`, and
-`RowProjectionMatrix` types are deprecated and retained for backward compatibility only.
-See [Historic types](@ref) for details and recommended replacements.
+`RowProjectionMatrix` types were deprecated in v0.4 and removed in v1.0.
+See [Historic types](@ref) for recommended replacements.
 
 ## Installation
 

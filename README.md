@@ -57,10 +57,10 @@ julia> A[2, 2, 2]
 
 See the [interaction array documentation](https://tkemmer.github.io/ImplicitArrays.jl/dev/interaction/) for a detailed guide and more examples.
 
-## Deprecated types
-The following legacy implicit array types are obsolete and deprecated. They are retained for backward compatibility only and will be removed in a future release. New code should use the recommended replacements instead:
+## Historic types
+The following legacy implicit array types were deprecated in v0.4 and removed in v1.0. Use the recommended replacements instead, or pin `ImplicitArrays.jl` to v0.4 if you still depend on them:
 
-| Deprecated type | Recommended replacement |
+| Removed type | Recommended replacement |
 | --- | --- |
 | `BlockMatrix` | [`BlockArrays.jl`](https://github.com/JuliaArrays/BlockArrays.jl) (`BlockArray`, `mortar`) |
 | `FixedValueArray` | [`FillArrays.jl`](https://github.com/JuliaArrays/FillArrays.jl) (`Fill`) |
