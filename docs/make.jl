@@ -23,5 +23,5 @@ makedocs(
 
 deploydocs(;
     repo = "github.com/tkemmer/ImplicitArrays.jl.git",
-    devbranch = "master"
+    devbranch = "main"
 )

@@ -83,4 +83,4 @@ If you use `ImplicitArrays.jl` in your research, please cite the following publi
 > <https://doi.org/10.25358/openscience-5689>
 
 Citation items for BibTeX can be found in
-[CITATION.bib](https://github.com/tkemmer/ImplicitArrays.jl/blob/master/CITATION.bib).
+[CITATION.bib](https://github.com/tkemmer/ImplicitArrays.jl/blob/main/CITATION.bib).
