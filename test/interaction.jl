@@ -1044,8 +1044,8 @@ end
     @test A isa InteractionArray{Int, 2}
     @test A isa InteractionArray
     @test typeof(A) <: InteractionArray
-    @test (@test_deprecated r"A\.rowelems.*A\.axiselems\[1\]" A.rowelems) == [1, 2, 3]
-    @test (@test_deprecated r"A\.colelems.*A\.axiselems\[2\]" A.colelems) == [10, 20, 30]
+    @test !hasproperty(A, :rowelems)
+    @test !hasproperty(A, :colelems)
     @test (@test_logs A.axiselems) == ([1, 2, 3], [10, 20, 30])
     @test (@test_logs A.interact) isa GenericInteractionFunction
     @test propertynames(A) == (:axiselems, :interact)
