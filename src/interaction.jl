@@ -91,6 +91,15 @@ The type parameters are:
 - `F`: interaction function type.
 - `AE`: tuple of axis element array types.
 
+# Fields
+- `axiselems::AE`: tuple of the `N` axis element arrays; `A.axiselems[d]` holds the axis
+  elements of dimension `d`.
+- `interact::F`: the interaction function.
+
+Both fields are part of the public interface. The axis element arrays are stored as given,
+not copied: modifying their contents changes the entries of the interaction array, while
+resizing them is not supported.
+
 # Constructors
     InteractionArray(axiselems, interact)
     InteractionArray{T}(axiselems, interact)
@@ -287,6 +296,10 @@ Two-dimensional interaction array, alias for
 
 An interaction matrix with elements of type `T`, generated from row elements of type `R`,
 column elements of type `C`, and an interaction function `F: R × C → T`.
+
+# Fields
+As for any `InteractionArray`, the row elements are accessible as `A.axiselems[1]`, the column
+elements as `A.axiselems[2]`, and the interaction function as `A.interact`.
 
 # Constructors
     InteractionMatrix(rowelems, colelems, interact)

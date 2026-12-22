@@ -308,6 +308,29 @@ julia> size(view(M, 2, :))
 (3,)
 ```
 
+### Accessing axis elements and the interaction function
+
+The axis element arrays and the interaction function of an interaction array are available
+through its public fields `axiselems` and `interact`. For interaction matrices, the row and
+column elements are `axiselems[1]` and `axiselems[2]`:
+
+```jldoctest interaction
+julia> M.axiselems
+([1, 2, 3], [10, 20, 30])
+
+julia> M.axiselems[2]
+3-element Vector{Int64}:
+ 10
+ 20
+ 30
+
+julia> W.interact === A.interact
+true
+```
+
+The axis element arrays are stored as given, not copied. Modifying their contents changes the
+entries of the interaction array, while resizing them is not supported.
+
 ### Memory and performance
 
 Since entries are computed on demand, interaction arrays can represent very large arrays

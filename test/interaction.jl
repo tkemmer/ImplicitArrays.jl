@@ -1016,6 +1016,22 @@ end
     @test W[] == 222
 end
 
+@testset "public fields" begin
+    xs = [1, 2, 3]
+    ys = [10, 20]
+    f = Sum3()
+    A = InteractionArray((xs, ys, [100]), f)
+    @test propertynames(A) == (:axiselems, :interact)
+    @test A.axiselems[1] === xs
+    @test A.axiselems[2] === ys
+    @test A.interact === f
+
+    M = InteractionMatrix{Int}(xs, ys, +)
+    @test M.axiselems === (xs, ys)
+    @test M.interact isa GenericInteractionFunction{Int, Tuple{Int, Int}}
+    @test M.interact(1, 2) == 3
+end
+
 @testset "InteractionArray 1-D and 0-D" begin
     A = InteractionArray(([1, 2, 3],), ConstInteractionFunction{Int, Tuple{Int}}(7))
     @test A isa InteractionArray{Int, 1}
