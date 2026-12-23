@@ -1293,3 +1293,17 @@ end
     @test F.interact isa GenericInteractionFunction
     @test F[2, 2] === 0.1
 end
+
+@testset "callable objects that are not functions" begin
+    # Treated as constant values, as documented
+    C = InteractionMatrix([1, 2], [10, 20], CallableFun(100))
+    @test C isa InteractionMatrix{CallableFun}
+    @test C[2, 2] === CallableFun(100)
+    @test InteractionArray(([1, 2], [10, 20]), CallableFun(100)) == C
+
+    # Wrapped in a GenericInteractionFunction, they act as interaction functions
+    f = GenericInteractionFunction{Int, Tuple{Int, Int}}(CallableFun(100))
+    @test InteractionMatrix([1, 2], [10, 20], f) == [111 121; 112 122]
+    @test InteractionMatrix{Int}([1, 2], [10, 20], f) == [111 121; 112 122]
+    @test InteractionArray(([1, 2], [10, 20]), f) == [111 121; 112 122]
+end

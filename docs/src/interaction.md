@@ -68,12 +68,45 @@ julia> C[2, 2, 2]
 7
 ```
 
+### Functions and callable objects
+
+Only subtypes of `Function`, such as `+` or anonymous functions, are treated as plain
+functions by the constructors. Any other object that is not an `InteractionFunction` is
+treated as a constant value, even if it is callable:
+
+```jldoctest interaction
+julia> struct Adder end
+
+julia> (::Adder)(x, y) = x + y
+
+julia> InteractionMatrix([1, 2], [10, 20], Adder())
+2×2 InteractionMatrix{Adder}:
+ Adder()  Adder()
+ Adder()  Adder()
+```
+
+To use such a callable object as an interaction function, wrap it in a
+`GenericInteractionFunction` with the element type and axis element types:
+
+```jldoctest interaction
+julia> f = GenericInteractionFunction{Int, Tuple{Int, Int}}(Adder());
+
+julia> InteractionMatrix([1, 2], [10, 20], f)
+2×2 InteractionMatrix{Int64}:
+ 11  21
+ 12  22
+```
+
+Alternatively, define the callable type as a subtype of `InteractionFunction` (see
+[Custom interaction functions](@ref)).
+
 ### Constructor overview
 
 | Goal | `InteractionArray` | `InteractionMatrix` |
 | --- | --- | --- |
-| Wrap a plain function | `InteractionArray{T}(axiselems, fun)` | `InteractionMatrix{T}(rows, cols, fun)` |
+| Wrap a plain function (subtype of `Function`) | `InteractionArray{T}(axiselems, fun)` | `InteractionMatrix{T}(rows, cols, fun)` |
 | Use a custom `InteractionFunction` | `InteractionArray(axiselems, fun)` | `InteractionMatrix(rows, cols, fun)` |
+| Use another callable object | `InteractionArray(axiselems, GenericInteractionFunction{T, R}(fun))` | `InteractionMatrix(rows, cols, GenericInteractionFunction{T, R}(fun))` |
 | Use a constant value | `InteractionArray(axiselems, val)` | `InteractionMatrix(rows, cols, val)` |
 | Use a constant value of type `T` | `InteractionArray{T}(axiselems, val)` | `InteractionMatrix{T}(rows, cols, val)` |
 | Create a view | `InteractionArray(A, inds...)` | `InteractionMatrix(A, rows, cols)` |

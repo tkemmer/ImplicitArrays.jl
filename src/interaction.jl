@@ -313,9 +313,10 @@ otherwise, an `ArgumentError` is thrown.
     InteractionMatrix{T}(rowelems, colelems, val)
 
 Create an interaction matrix for the given (yet unused) row and column element arrays and a
-constant interaction function always returning `val` (converted to `T`, if given). In this form, the interaction matrix acts
-as a replacement for a two-dimensional fixed-value array such as `FillArrays.Fill` from
-FillArrays.jl.
+constant interaction function always returning `val` (converted to `T`, if given). Any `val`
+that is neither a `Function` nor an `InteractionFunction` is treated as a constant, including
+callable objects. In this form, the interaction matrix acts as a replacement for a two-
+dimensional fixed-value array such as `FillArrays.Fill` from FillArrays.jl.
 
     InteractionMatrix(A::InteractionMatrix, rows, cols)
 
