@@ -1,7 +1,7 @@
 name = "ImplicitArrays"
 uuid = "2c62951c-9479-4435-88c8-614a84373d38"
 desc = "Interaction Arrays for Julia"
-version = "0.4.0"
+version = "1.0.0"
 authors = ["Thomas Kemmer <thomas@binaryden.de>"]
 
 [compat]
